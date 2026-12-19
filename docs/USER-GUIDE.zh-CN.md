@@ -208,7 +208,7 @@ bash scripts/restore.sh --purge
 把本仓库放到 OpenCode 的技能目录（目录名就是技能 ID，本仓库为 `macos-sequoia-desktop`）：
 
 ```bash
-git clone https://github.com/<你的用户名>/macos-sequoia-desktop.git \
+git clone https://github.com/huts1234/macos-sequoia-desktop.git \
   ~/.config/opencode/skills/macos-sequoia-desktop
 
 # 或软链已有克隆：

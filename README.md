@@ -58,7 +58,7 @@ macos-sequoia-desktop/
 > 以下 `bash scripts/...` 命令需在技能根目录（本仓库目录）下执行；`install.sh` 可任意路径调用。
 
 ```bash
-git clone https://github.com/<你的用户名>/macos-sequoia-desktop.git
+git clone https://github.com/huts1234/macos-sequoia-desktop.git
 cd macos-sequoia-desktop
 
 bash scripts/00-check.sh          # 可选：只读环境检查
@@ -136,7 +136,7 @@ OpenCode 会自动扫描以下位置（每个含 `SKILL.md` 的目录就是一�
 推荐把仓库克隆或软链到全局 skills 目录：
 
 ```bash
-git clone https://github.com/<你的用户名>/macos-sequoia-desktop.git \
+git clone https://github.com/huts1234/macos-sequoia-desktop.git \
   ~/.config/opencode/skills/macos-sequoia-desktop
 
 # 或者已克隆到别处时建软链：
@@ -186,21 +186,27 @@ bash scripts/restore.sh --purge
 - `restore.sh` 恢复的是**备份时刻的全部 dconf 设置**，之后你手动改过的其他设置也会回到备份时刻；`--purge` 只会卸载美化前不存在的 5 个扩展（按备份记录判断），不会动你原有的扩展。
 - `--purge` 后备份目录会保留，可手动删除。
 
-## 上传到 GitHub
+## 仓库与更新
+
+本仓库已发布在 GitHub：<https://github.com/huts1234/macos-sequoia-desktop>
+
+修改文档或脚本后同步更新：
 
 ```bash
 cd macos-sequoia-desktop
-git init
+git status                                  # 确认没有误带个人文件/截图/字体
+git add .
+git commit -m "docs: update README"
+git push
+```
+
+首次从本地发布到 GitHub 时的参考命令（仓库已创建，一般无需再执行）：
+
+```bash
+git init -b main
 git add .
 git commit -m "feat: macOS Sequoia desktop theme skill for Ubuntu GNOME"
-
-# 在 GitHub 上新建空仓库 macos-sequoia-desktop（不要初始化 README），然后：
-git branch -M main
-git remote add origin git@github.com:<你的用户名>/macos-sequoia-desktop.git
-git push -u origin main
-
-# 或者用 GitHub CLI 一步创建并推送：
-# gh repo create macos-sequoia-desktop --public --source=. --remote=origin --push
+gh repo create macos-sequoia-desktop --public --source=. --remote=origin --push
 ```
 
 提交前可检查是否意外带入了个人文件：
@@ -210,7 +216,7 @@ git status
 find . -name '__pycache__' -o -name '*.part.*'
 ```
 
-本仓库内没有任何字体、壁纸或下载缓存；它们都在 `.gitignore`/缓存目录之外或按需下载。上传前请确认 `LICENSE` 中的第三方声明符合你的发布预期。
+本仓库内没有任何字体、壁纸、下载缓存或桌面截图；它们都在 `.gitignore`/缓存目录之外或按需下载。
 
 ## 版权与免责声明
 

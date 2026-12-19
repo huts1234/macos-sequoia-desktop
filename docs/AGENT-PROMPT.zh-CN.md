@@ -24,7 +24,7 @@
 前提：仓库已克隆到本地，或你提供了可访问的 GitHub 地址。
 
 ```text
-请克隆/打开 https://github.com/<你的用户名>/macos-sequoia-desktop ，阅读其中的 SKILL.md、README.md 和 docs/USER-GUIDE.zh-CN.md，
+请克隆/打开 https://github.com/huts1234/macos-sequoia-desktop ，阅读其中的 SKILL.md、README.md 和 docs/USER-GUIDE.zh-CN.md，
 然后按里面的流程把当前 Ubuntu GNOME 桌面美化为 macOS 15 Sequoia 浅色风格。
 
 约束：
