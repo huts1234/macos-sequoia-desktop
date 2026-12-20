@@ -104,6 +104,28 @@ GSETTINGS_SCHEMA_DIR="$UT" gsettings set org.gnome.shell.extensions.user-theme n
 
 或者直接重跑 `bash scripts/07-apply-settings.sh`（当当前 Shell 主题已是 `WhiteSur-Light` 时，脚本会先设为空串再设回以强制刷新）。
 
+### Dock“显示应用程序”图标是灰底彩色圆点 / 不是 macOS Launchpad
+
+原因：WhiteSur Shell 主题的 `.show-apps .show-apps-icon` 用 `background-image: url("assets/view-app-grid.svg")` 绘制九宫格背景，同时 Ubuntu Dock 还会把图标主题里的 `view-app-grid-symbolic.svg`（9 个圆点）画在前景；两者叠加后看起来就是“灰底圆角方块 + 9 个带白点的彩色圆点”。
+
+本技能的 `install_dock_launchpad_icon`（`scripts/lib.sh`）会：
+
+- 把 `assets/dock-launchpad.svg` 复制到 `~/.themes/WhiteSur-{Light,Dark}/gnome-shell/assets/view-app-grid.svg`；
+- 把 `~/.local/share/icons/{WhiteSur,WhiteSur-dark}/actions/symbolic/view-app-grid-symbolic.svg` 替换为 `assets/empty-symbolic.svg`（透明，避免圆点叠加）。
+
+如果图标仍显示旧样式（例如升级/重装 WhiteSur 后），重跑：
+
+```bash
+bash scripts/07-apply-settings.sh
+```
+
+脚本会重新写入图标、更新图标缓存，并把 User Themes 主题名设为空再设回 `WhiteSur-Light` 以重载样式；若 Shell 仍缓存旧纹理，执行 `~/.local/bin/macos-theme-mode dark && ~/.local/bin/macos-theme-mode light` 或重新登录一次。检查文件：
+
+```bash
+head -c 80 ~/.themes/WhiteSur-Light/gnome-shell/assets/view-app-grid.svg
+wc -c ~/.local/share/icons/WhiteSur/actions/symbolic/view-app-grid-symbolic.svg  # 应为 ~85 字节的透明 SVG
+```
+
 ### 浅色模式下 libadwaita / GTK4 应用仍是深色
 
 WhiteSur 的 `install.sh -l` 默认把 `~/.config/gtk-4.0/gtk.css` 指向 `gtk-Dark.css`。正确链接：

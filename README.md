@@ -18,7 +18,7 @@
 | 壁纸 | macOS 15 Sequoia 浅色 / 深色 6K 光束壁纸（随模式切换） |
 | 顶栏 | 半透明磨砂玻璃（Blur my Shell）、居中时钟、深色状态图标、左上角单个 Apple 菜单（Logo Menu） |
 | 窗口 | 圆角窗口（Rounded Window Corners Reborn），左侧红黄绿交通灯按钮 |
-| Dock | 底部居中浮动圆角 Dock（Ubuntu Dock / Dash to Dock），半透明磨砂，“显示应用程序”九宫格按钮位于最左侧 |
+| Dock | 底部居中浮动圆角 Dock（Ubuntu Dock / Dash to Dock），半透明磨砂，“显示应用程序”按钮位于最左侧，使用 macOS Launchpad 风格图标（银灰圆角方块 + 3×3 彩色圆角小方块） |
 | 浅/深切换 | `~/.local/bin/macos-theme-mode [light|dark|toggle]` |
 
 > 截图见你本机 `~/.cache/macos-sequoia-desktop/preview-light.png`（安装结束时会自动生成一张验证图，不放进仓库以免带入个人桌面内容）。
@@ -33,7 +33,9 @@ macos-sequoia-desktop/
 ├── install.sh                      # 一键安装 / --restore / --restore --purge
 ├── assets/
 │   ├── apple-logo-light.svg        # 浅色模式 Apple 图标（#363636）
-│   └── apple-logo-dark.svg         # 深色模式 Apple 图标（#ffffff）
+│   ├── apple-logo-dark.svg         # 深色模式 Apple 图标（#ffffff）
+│   ├── dock-launchpad.svg          # Dock“显示应用程序”图标（macOS Launchpad 风格）
+│   └── empty-symbolic.svg          # 透明符号图标（避免叠加 view-app-grid 圆点）
 ├── scripts/
 │   ├── lib.sh                      # 公共函数、固定上游版本（commit SHA）、扩展辅助
 │   ├── 00-check.sh                 # 环境检查（只读）
@@ -168,6 +170,9 @@ python3 scripts/screenshot.py /tmp/macos-preview.png
 
 # 把 Dock “显示应用程序”九宫格按钮放回右侧（默认本技能放在最左侧）
 gsettings set org.gnome.shell.extensions.dash-to-dock show-apps-at-top false
+
+# 如果 Dock 图标仍显示旧的“灰底彩色圆点”样式，重跑 07 即可重新应用 Launchpad 图标并刷新主题
+bash scripts/07-apply-settings.sh
 ```
 
 `macos-theme-mode` 切换时会同步更新：GTK 主题、图标主题、GTK4/libadwaita 链接、Shell 主题、浅/深色壁纸与屏保壁纸、Logo Menu 的 Apple 图标（浅色 `#363636` / 深色 `#ffffff`）。

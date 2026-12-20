@@ -39,6 +39,9 @@ SOFTWARE.
    - SF Pro 字体（来自 sahibjotsaggu/San-Francisco-Pro-Fonts；字体版权归 Apple Inc. 所有）
    - macOS 15 Sequoia 壁纸（来自 LAYTAT/macOS-Wallpapers；版权归 Apple Inc. 所有）
 
-3. Apple、macOS、Sequoia、SF Pro 等名称与标识是 Apple Inc. 的商标或受版权
+3. assets/dock-launchpad.svg 与 assets/empty-symbolic.svg 为本项目原创的
+   Dock 图标与透明符号图标，按上方 MIT 许可授权。
+
+4. Apple、macOS、Sequoia、SF Pro 等名称与标识是 Apple Inc. 的商标或受版权
    保护的作品。本项目为社区爱好者制作的非官方美化脚本，与 Apple Inc. 无任何
    关联或背书关系。请仅用于个人学习与本地美化，不要重新分发字体或壁纸。

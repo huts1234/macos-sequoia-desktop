@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- macOS Launchpad style Dock icon: silver squircle + 3x3 colorful rounded tiles -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e3e6e9"/>
+      <stop offset="0.55" stop-color="#c3c8cd"/>
+      <stop offset="1" stop-color="#9fa5ab"/>
+    </linearGradient>
+    <linearGradient id="bgHi" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".55"/>
+      <stop offset=".45" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="tileHi" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".42"/>
+      <stop offset=".55" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#74e874"/><stop offset="1" stop-color="#2eb347"/></linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdd5c"/><stop offset="1" stop-color="#f0a31b"/></linearGradient>
+    <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb25a"/><stop offset="1" stop-color="#ec792a"/></linearGradient>
+    <linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a6c"/><stop offset="1" stop-color="#d8372d"/></linearGradient>
+    <linearGradient id="g5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6eaee"/><stop offset="1" stop-color="#969ea7"/></linearGradient>
+    <linearGradient id="g6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7b9c"/><stop offset="1" stop-color="#dc3a63"/></linearGradient>
+    <linearGradient id="g7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c987f4"/><stop offset="1" stop-color="#8a43c8"/></linearGradient>
+    <linearGradient id="g8" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#68cffb"/><stop offset="1" stop-color="#288be4"/></linearGradient>
+    <linearGradient id="g9" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ae6d0"/><stop offset="1" stop-color="#27b197"/></linearGradient>
+  </defs>
+  <rect x="7" y="8.5" width="114" height="114" rx="27" fill="#000000" opacity=".22"/>
+  <rect x="6" y="6" width="116" height="116" rx="27" fill="url(#bg)"/>
+  <rect x="6" y="6" width="116" height="116" rx="27" fill="url(#bgHi)"/>
+  <rect x="6.75" y="6.75" width="114.5" height="114.5" rx="26.25" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="1.5"/>
+  <g>
+    <rect x="19.5" y="19.5" width="24" height="24" rx="6" fill="url(#g1)"/>
+    <rect x="52" y="19.5" width="24" height="24" rx="6" fill="url(#g2)"/>
+    <rect x="84.5" y="19.5" width="24" height="24" rx="6" fill="url(#g3)"/>
+    <rect x="19.5" y="52" width="24" height="24" rx="6" fill="url(#g4)"/>
+    <rect x="52" y="52" width="24" height="24" rx="6" fill="url(#g5)"/>
+    <rect x="84.5" y="52" width="24" height="24" rx="6" fill="url(#g6)"/>
+    <rect x="19.5" y="84.5" width="24" height="24" rx="6" fill="url(#g7)"/>
+    <rect x="52" y="84.5" width="24" height="24" rx="6" fill="url(#g8)"/>
+    <rect x="84.5" y="84.5" width="24" height="24" rx="6" fill="url(#g9)"/>
+  </g>
+  <g>
+    <rect x="19.5" y="19.5" width="24" height="24" rx="6" fill="url(#tileHi)"/>
+    <rect x="52" y="19.5" width="24" height="24" rx="6" fill="url(#tileHi)"/>
+    <rect x="84.5" y="19.5" width="24" height="24" rx="6" fill="url(#tileHi)"/>
+    <rect x="19.5" y="52" width="24" height="24" rx="6" fill="url(#tileHi)"/>
+    <rect x="52" y="52" width="24" height="24" rx="6" fill="url(#tileHi)"/>
+    <rect x="84.5" y="52" width="24" height="24" rx="6" fill="url(#tileHi)"/>
+    <rect x="19.5" y="84.5" width="24" height="24" rx="6" fill="url(#tileHi)"/>
+    <rect x="52" y="84.5" width="24" height="24" rx="6" fill="url(#tileHi)"/>
+    <rect x="84.5" y="84.5" width="24" height="24" rx="6" fill="url(#tileHi)"/>
+  </g>
+</svg>

@@ -158,3 +158,52 @@ PY
 )"
   gsettings set org.gnome.shell enabled-extensions "$new"
 }
+
+# ---------- Dock“显示应用程序”图标（macOS Launchpad 风格） ----------
+# WhiteSur 的 Shell 主题通过 .show-apps-icon 的 background-image 绘制该图标，
+# 但图标主题里的 view-app-grid-symbolic.svg 会再叠加 9 个圆点，导致看起来像
+# “灰底彩色圆点”。这里把 Shell 主题背景图换成 Launchpad SVG，并把对应的
+# 符号图标置空，避免叠加。浅色/深色主题与图标目录都会处理。
+install_dock_launchpad_icon() {
+  local asset="$SKILL_ROOT/assets/dock-launchpad.svg"
+  local blank="$SKILL_ROOT/assets/empty-symbolic.svg"
+  if [[ ! -f "$asset" || ! -f "$blank" ]]; then
+    warn "缺少 Dock Launchpad 图标资源：$asset / $blank"
+    return 1
+  fi
+
+  local changed=0
+  local theme dir
+  for theme in WhiteSur-Light WhiteSur-Dark; do
+    dir="$HOME/.themes/$theme/gnome-shell/assets"
+    if [[ -d "$dir" ]]; then
+      cp -f "$asset" "$dir/view-app-grid.svg"
+      changed=1
+    fi
+  done
+
+  local icon
+  for icon in WhiteSur WhiteSur-dark; do
+    dir="$HOME/.local/share/icons/$icon/actions/symbolic"
+    if [[ -d "$dir" ]]; then
+      cp -f "$blank" "$dir/view-app-grid-symbolic.svg"
+      changed=1
+    fi
+  done
+  # WhiteSur-light 通常是指向 WhiteSur 的符号链接；若它是独立目录也一并处理
+  dir="$HOME/.local/share/icons/WhiteSur-light/actions/symbolic"
+  if [[ -d "$dir" && ! -L "$HOME/.local/share/icons/WhiteSur-light/actions" ]]; then
+    cp -f "$blank" "$dir/view-app-grid-symbolic.svg"
+    changed=1
+  fi
+
+  if [[ "$changed" -eq 1 ]]; then
+    if have gtk4-update-icon-cache; then
+      gtk4-update-icon-cache -f -t "$HOME/.local/share/icons/WhiteSur-light" >/dev/null 2>&1 || true
+      gtk4-update-icon-cache -f -t "$HOME/.local/share/icons/WhiteSur-dark" >/dev/null 2>&1 || true
+    fi
+    log "已将 Dock“显示应用程序”图标替换为 macOS Launchpad 风格。"
+  else
+    warn "未找到 WhiteSur 主题/图标目录，跳过 Dock Launchpad 图标替换。"
+  fi
+}

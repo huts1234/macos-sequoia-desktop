@@ -54,6 +54,8 @@ if [[ -f "$GTK4_DIR/gtk-Dark.css" ]]; then
 fi
 
 # ---------- 4. GNOME Shell 主题 ----------
+# 重载 Shell 主题前先更新 Dock 的 Launchpad 图标（幂等，可单独重跑本脚本修复）
+install_dock_launchpad_icon
 UT_UUID='user-theme@gnome-shell-extensions.gcampax.github.com'
 UT_SCHEMA='org.gnome.shell.extensions.user-theme'
 if ext_installed "$UT_UUID"; then

@@ -112,6 +112,7 @@ PATH="$DEPS_DIR/bin:$PATH" bash install.sh \
   #panel .system-status-icon, #panel .panel-button .system-status-icon { -st-icon-style: symbolic !important; color: #363636 !important; }
   ```
 - 图标主题执行 `bash install.sh`（默认生成 `WhiteSur` / `WhiteSur-light` / `WhiteSur-dark`）。光标执行 `bash install.sh` 复制到 `~/.local/share/icons/WhiteSur-cursors`。
+- **Dock“显示应用程序”图标**：WhiteSur Shell 主题通过 `.show-apps-icon` 的 `background-image: url("assets/view-app-grid.svg")` 绘制九宫格，但图标主题里的 `view-app-grid-symbolic.svg` 会再叠加 9 个白色圆点，看起来像“灰底彩色圆点”。`install_dock_launchpad_icon`（`lib.sh`）会把 `assets/dock-launchpad.svg`（银灰圆角方块 + 3×3 彩色圆角小方块，macOS Launchpad 风格）复制到 `~/.themes/WhiteSur-{Light,Dark}/gnome-shell/assets/view-app-grid.svg`，并把 `~/.local/share/icons/{WhiteSur,WhiteSur-dark}/actions/symbolic/view-app-grid-symbolic.svg` 替换为 `assets/empty-symbolic.svg`（透明），避免圆点叠加；浅色/深色模式都生效。
 
 ### 04 SF Pro 字体
 
@@ -160,6 +161,7 @@ gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \
 - 壁纸：`picture-options 'zoom'`，`picture-uri` 浅色、`picture-uri-dark` 深色、屏保 `picture-uri` 深色。
 - Shell 主题：`GSETTINGS_SCHEMA_DIR=<user-theme>/schemas gsettings set org.gnome.shell.extensions.user-theme name 'WhiteSur-Light'`（若值已经是 `WhiteSur-Light`，可设成 `''` 再设回以强制重载）。
 - Dock（`org.gnome.shell.extensions.dash-to-dock`）：`dock-position 'BOTTOM'`、`extend-height false`、`dock-fixed true`、`autohide false`、`intellihide false`、`autohide-in-fullscreen true`、`always-center-icons true`、`dash-max-icon-size 48`、`icon-size-fixed true`、`apply-custom-theme false`、`custom-theme-shrink true`、`force-straight-corner false`、`transparency-mode 'FIXED'`、`background-opacity 0.35`、`show-trash true`、`show-mounts false`、`show-favorites true`、`running-indicator-style 'DOTS'`、`click-action 'focus-or-appspread'`、`hide-tooltip false`、`show-apps-at-top true`（九宫格“显示应用程序”在 Dock 最左侧）。
+- 重载 Shell 主题前会先调用 `install_dock_launchpad_icon`，因此单独重跑 `07` 也能把 Dock 图标恢复为 macOS Launchpad 风格；随后把 User Themes 名称设为 `WhiteSur-Light` 触发样式/资源刷新。
 - Blur my Shell：
   - `.panel`：`blur true`、`pipeline-auto-mode true`、`override-background true`、`style-panel 4`、`rounded-corners 0`、`contrast-panel false`
   - `.dash-to-dock`：`blur true`、`pipeline-auto-mode true`、`style-dash-to-dock 2`（浅色磨砂）
@@ -178,7 +180,7 @@ gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \
 
 - 截图：`python3 scripts/screenshot.py <out.png>` 通过 `org.freedesktop.portal.Screenshot`（交互式=false、模态=true）截图；会自动删掉门户保存到 `~/图片/Screenshot*.png` / `~/Pictures/Screenshot*.png` 的副本，所以不会留下垃圾文件。
 - 应用设置后 3–5 秒再截图（Shell 主题和 Blur 刷新需要一点时间），避免截到切换中的旧主题。
-- 验证点：浅色磨砂顶栏、右上深色状态图标、左上单个 Apple 菜单、居中时钟、圆角窗口 + 左侧红黄绿按钮、底部浮动圆角 Dock、Dock 最左为九宫格按钮、浅色 Sequoia 壁纸。
+- 验证点：浅色磨砂顶栏、右上深色状态图标、左上单个 Apple 菜单、居中时钟、圆角窗口 + 左侧红黄绿按钮、底部浮动圆角 Dock、Dock 最左为 macOS Launchpad 风格图标（银灰圆角方块 + 3×3 彩色圆角小方块，无叠加圆点）、浅色 Sequoia 壁纸。
 - 可选：`nautilus "$HOME/文档"` 打开一个 libadwaita 窗口验证浅色 GTK4 主题，随后 `nautilus --quit` 关闭。注意不要关闭用户的其它窗口。
 - 结束后确认 `~/图片` 中本次生成的 `Screenshot*.png` 已清理；临时进程（`gdbus call ... InstallRemoteExtension`、nautilus、预览应用）不要残留。
 
@@ -195,6 +197,7 @@ gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \
 | `InstallRemoteExtension` 卡住不返回 | 说明确认弹窗没人点；脚本会提示用户点击，或等超时后走 zip 兜底（需要重新登录） |
 | 截图报 AccessDenied | 不要用 `org.gnome.Shell.Screenshot`，改用 `org.freedesktop.portal.Screenshot`（`scripts/screenshot.py`） |
 | 想把九宫格按钮放回右侧 | `gsettings set org.gnome.shell.extensions.dash-to-dock show-apps-at-top false` |
+| Dock“显示应用程序”图标还是灰底彩色圆点/旧图标 | 重跑 `bash scripts/07-apply-settings.sh`（会替换 `view-app-grid.svg` 并置空 `view-app-grid-symbolic.svg` 后重载 Shell 主题）；若仍被缓存，运行 `~/.local/bin/macos-theme-mode dark && ~/.local/bin/macos-theme-mode light` 或重新登录 |
 | 想恢复原样 | `bash scripts/restore.sh`；彻底清理加 `--purge` |
 
 ## 文件结构
@@ -208,7 +211,9 @@ gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \
 ├── install.sh                   # 一键安装/恢复入口
 ├── assets/
 │   ├── apple-logo-light.svg     # 浅色模式 Apple 图标 (#363636)
-│   └── apple-logo-dark.svg      # 深色模式 Apple 图标 (#ffffff)
+│   ├── apple-logo-dark.svg      # 深色模式 Apple 图标 (#ffffff)
+│   ├── dock-launchpad.svg       # Dock 显示应用程序图标（macOS Launchpad 风格）
+│   └── empty-symbolic.svg       # 透明符号图标（避免叠加 view-app-grid 圆点）
 ├── scripts/
 │   ├── lib.sh                   # 共享函数、固定上游 ref、扩展辅助
 │   ├── 00-check.sh              # 环境检查（只读）

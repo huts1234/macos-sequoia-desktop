@@ -81,6 +81,9 @@ log "安装 WhiteSur 图标主题……"
 }
 ok "WhiteSur 图标主题安装完成（WhiteSur / WhiteSur-light / WhiteSur-dark）。"
 
+# 用 macOS Launchpad 风格图标替换 Dock 的“显示应用程序”按钮，并去掉叠加的 9 个圆点
+install_dock_launchpad_icon
+
 # ---------- 3. 光标主题 ----------
 log "安装 WhiteSur 光标主题……"
 (

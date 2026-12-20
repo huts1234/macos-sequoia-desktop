@@ -12,7 +12,7 @@
 
 1. **备份**：把当前全部 dconf 设置、本地壁纸、已启用扩展列表、`gtk-4.0` 链接状态存到 `~/.config/macos-theme-backup/`（已有备份不会被覆盖）。
 2. **安装构建依赖**：`apt-get download` 下载 `sassc`、`libsass1`、`libgio-2.0-dev-bin`、`libxml2-utils` 的 `.deb`，用 `dpkg-deb -x` 解包到 `~/.local/share/macos-sequoia-desktop/deps/`，完全不需要 root 密码。
-3. **安装主题**：从固定 commit 下载 WhiteSur-gtk-theme / icon-theme / cursors 源码到 `~/.cache/macos-sequoia-desktop/src`，构建安装到 `~/.themes`、`~/.local/share/icons`，并修正 libadwaita 链接与浅色顶栏状态图标 CSS。
+3. **安装主题**：从固定 commit 下载 WhiteSur-gtk-theme / icon-theme / cursors 源码到 `~/.cache/macos-sequoia-desktop/src`，构建安装到 `~/.themes`、`~/.local/share/icons`，并修正 libadwaita 链接、浅色顶栏状态图标 CSS 与 Dock 的 macOS Launchpad 风格图标。
 4. **字体与壁纸**：SF Pro 字体装到 `~/.local/share/fonts/SF-Pro`；Sequoia 浅/深色壁纸装到 `~/.local/share/backgrounds/macos-sequoia`。
 5. **扩展**：通过 GNOME Shell 安装对话框在线安装 5 个扩展；必要时用门户截图自动确认，失败则 zip 兜底（需重新登录一次）。
 6. **应用外观**：写入 GTK/图标/光标/字体/顶栏时钟、窗口按钮、壁纸、Shell 主题、Dock、Blur my Shell、窗口圆角、Logo Menu 等设置，并安装 `~/.local/bin/macos-theme-mode` 切换脚本。
@@ -155,7 +155,7 @@ python3 scripts/screenshot.py /tmp/macos-desktop-preview.png
 - [ ] 顶栏左上角**只有一个** Apple 菜单图标，点击弹出 Logo Menu
 - [ ] 顶栏中间是星期 + 日期 + 24 小时时间
 - [ ] 打开 Nautilus 或其他 GTK4 应用：浅色主题、macOS 风格图标、圆角窗口、左上角红黄绿按钮
-- [ ] 底部居中浮动 Dock：圆角、半透明磨砂，最左侧是九宫格“显示应用程序”按钮
+- [ ] 底部居中浮动 Dock：圆角、半透明磨砂，最左侧是 macOS Launchpad 风格图标（银灰圆角方块 + 3×3 彩色圆角小方块，没有叠加的白色圆点）
 - [ ] 原有扩展、Dock 固定应用、`favorite-apps` 没有被删除或改动
 
 ## 5. 日常使用
@@ -177,6 +177,18 @@ python3 scripts/screenshot.py /tmp/macos-desktop-preview.png
 ```bash
 gsettings set org.gnome.shell.extensions.dash-to-dock show-apps-at-top false
 ```
+
+### 修复 Dock“显示应用程序”图标
+
+本技能会把 WhiteSur Shell 主题的 `assets/view-app-grid.svg` 替换为 `assets/dock-launchpad.svg`，并把图标主题里会叠加 9 个圆点的 `view-app-grid-symbolic.svg` 置空，因此浅色/深色模式下 Dock 最左侧显示的都是 macOS Launchpad 风格图标（银灰圆角方块 + 3×3 彩色圆角小方块）。
+
+如果升级主题或重装 WhiteSur 后图标又变回“灰底彩色圆点”，重新应用即可（幂等）：
+
+```bash
+bash scripts/07-apply-settings.sh
+```
+
+该脚本会重新复制图标并重载 Shell 主题；必要时执行 `~/.local/bin/macos-theme-mode dark && ~/.local/bin/macos-theme-mode light` 刷新缓存。
 
 ### 截图验证
 
