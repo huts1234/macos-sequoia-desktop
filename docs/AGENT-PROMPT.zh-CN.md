@@ -15,7 +15,7 @@
 3. 保留我原有的 GNOME 扩展（如 macos-stats-pos、sixuan-candidates、Ubuntu Dock、Tiling Assistant、DING）、Dock 固定应用和 favorite-apps，不要停用或覆盖它们。
 4. 按 skill 的流程执行：00 检查 → 01 备份 → 02 依赖 → 03 主题/图标/光标 → 04 字体 → 05 壁纸 → 06 扩展 → 07 应用设置 → 截图验证。
 5. 安装扩展时如出现确认对话框，按 skill 说明处理（门户截图自动确认；必要时提示我手动点击“安装”或走 zip 兜底并告知我重新登录）。
-6. 完成后检查 5 个扩展均为 ACTIVE，确认浅色磨砂顶栏、单个 Apple 菜单、深色状态图标、圆角窗口及左侧红黄绿按钮、底部浮动 Dock 且最左侧为 macOS Launchpad 风格图标（银灰圆角方块 + 3×3 彩色圆角小方块，无叠加圆点），并清理 ~/图片 中本次生成的临时 Screenshot*.png 截图。
+6. 完成后检查 5 个扩展均为 ACTIVE，确认浅色磨砂顶栏、单个 Apple 菜单、深色状态图标、圆角窗口及左侧红黄绿按钮、底部浮动 Dock 且最左侧为 macOS Launchpad 风格图标（银灰圆角方块 + 3×3 彩色圆角小方块，无叠加圆点）、所有应用图标正常无缺失/禁止符号，并清理 ~/图片 中本次生成的临时 Screenshot*.png 截图。
 7. 用中文汇报：完成了什么、验证截图路径、如何切深色/回滚，以及任何需要我手动处理的步骤。
 ```
 
@@ -60,6 +60,12 @@
 
 ```text
 请重新运行 macos-sequoia-desktop 里的 scripts/07-apply-settings.sh，把 Dock 的“显示应用程序”图标恢复为 macOS Launchpad 风格并刷新主题，然后截图确认。
+```
+
+修复部分第三方应用图标显示为禁止符号/缺失图标：
+
+```text
+请重新运行 macos-sequoia-desktop 里的 scripts/07-apply-settings.sh（会调用 repair-app-icons.py 修复缺失的应用图标），再切换一次深浅色刷新图标缓存，然后确认所有应用图标正常。
 ```
 
 只恢复我原来的桌面设置（保留已下载的主题文件）：

@@ -15,7 +15,7 @@
 3. **安装主题**：从固定 commit 下载 WhiteSur-gtk-theme / icon-theme / cursors 源码到 `~/.cache/macos-sequoia-desktop/src`，构建安装到 `~/.themes`、`~/.local/share/icons`，并修正 libadwaita 链接、浅色顶栏状态图标 CSS 与 Dock 的 macOS Launchpad 风格图标。
 4. **字体与壁纸**：SF Pro 字体装到 `~/.local/share/fonts/SF-Pro`；Sequoia 浅/深色壁纸装到 `~/.local/share/backgrounds/macos-sequoia`。
 5. **扩展**：通过 GNOME Shell 安装对话框在线安装 5 个扩展；必要时用门户截图自动确认，失败则 zip 兜底（需重新登录一次）。
-6. **应用外观**：写入 GTK/图标/光标/字体/顶栏时钟、窗口按钮、壁纸、Shell 主题、Dock、Blur my Shell、窗口圆角、Logo Menu 等设置，并安装 `~/.local/bin/macos-theme-mode` 切换脚本。
+6. **应用外观**：写入 GTK/图标/光标/字体/顶栏时钟、窗口按钮、壁纸、Shell 主题、Dock、Blur my Shell、窗口圆角、Logo Menu 等设置，自动修复缺失的第三方应用图标，并安装 `~/.local/bin/macos-theme-mode` 切换脚本。
 7. **验收**：5 秒后用 `xdg-desktop-portal` 截一张预览图到 `~/.cache/macos-sequoia-desktop/preview-light.png`。
 
 ## 1. 一键安装（推荐）
@@ -156,6 +156,7 @@ python3 scripts/screenshot.py /tmp/macos-desktop-preview.png
 - [ ] 顶栏中间是星期 + 日期 + 24 小时时间
 - [ ] 打开 Nautilus 或其他 GTK4 应用：浅色主题、macOS 风格图标、圆角窗口、左上角红黄绿按钮
 - [ ] 底部居中浮动 Dock：圆角、半透明磨砂，最左侧是 macOS Launchpad 风格图标（银灰圆角方块 + 3×3 彩色圆角小方块，没有叠加的白色圆点）
+- [ ] 应用列表（点击 Dock 最左侧 Launchpad 图标）中所有应用图标正常，没有禁止符号或缺失图标
 - [ ] 原有扩展、Dock 固定应用、`favorite-apps` 没有被删除或改动
 
 ## 5. 日常使用
@@ -189,6 +190,19 @@ bash scripts/07-apply-settings.sh
 ```
 
 该脚本会重新复制图标并重载 Shell 主题；必要时执行 `~/.local/bin/macos-theme-mode dark && ~/.local/bin/macos-theme-mode light` 刷新缓存。
+
+### 修复部分第三方应用图标缺失/异常
+
+有些第三方应用（常见于 Electron 应用）会把图标放在 `hicolor/1024x1024/apps`、`hicolor/1104x1104/apps` 等目录，而系统的 `hicolor/index.theme` 并未登记这些尺寸；也有用户目录的 `.desktop` 覆盖文件写了不存在的 `Icon=` 名。切换图标主题后，这些应用就会显示为“禁止符号/缺失图标”。
+
+`scripts/07-apply-settings.sh` 会自动调用 `scripts/repair-app-icons.py`：扫描所有桌面文件，找出真实图标（必要时回退到系统同名 `.desktop` 或同 `StartupWMClass` 的图标），复制到 `~/.local/share/icons/hicolor/512x512/apps/`（SVG 放 `scalable/apps/`）并刷新用户 hicolor 缓存。修复是幂等的，记录保存在 `~/.local/share/macos-sequoia-desktop/repaired-app-icons.txt`。
+
+如果仍有图标异常，重跑并切换一次深浅色刷新 Shell 缓存：
+
+```bash
+bash scripts/07-apply-settings.sh
+~/.local/bin/macos-theme-mode dark && ~/.local/bin/macos-theme-mode light
+```
 
 ### 截图验证
 

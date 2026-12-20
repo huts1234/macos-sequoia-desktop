@@ -104,6 +104,39 @@ GSETTINGS_SCHEMA_DIR="$UT" gsettings set org.gnome.shell.extensions.user-theme n
 
 或者直接重跑 `bash scripts/07-apply-settings.sh`（当当前 Shell 主题已是 `WhiteSur-Light` 时，脚本会先设为空串再设回以强制刷新）。
 
+### 部分第三方应用图标变成“禁止符号”/缺失图标
+
+原因：部分应用把图标装在 `hicolor/1024x1024/apps`、`hicolor/1104x1104/apps` 等非标准尺寸目录，这些目录不在系统 `/usr/share/icons/hicolor/index.theme` 的 `Directories=` 列表中，GTK/Shell 查不到；或者 `~/.local/share/applications/*.desktop` 覆盖文件的 `Icon=` 名在图标主题中不存在（系统同名 `.desktop` 用的是另一个有效名字）。
+
+`scripts/07-apply-settings.sh` 会在重载 Shell 主题前调用 `scripts/repair-app-icons.py`：
+
+- 扫描系统、用户、snap、flatpak 的 `.desktop` 文件；
+- 对无法解析的 `Icon=`，先在 `hicolor` / `/usr/share/icons` / `/usr/share/pixmaps` 中按文件名查找真实图标（包括未登记尺寸目录）；
+- 找不到时回退到同名系统 `.desktop` 或同 `StartupWMClass` 的 `.desktop` 的 Icon；
+- 复制到 `~/.local/share/icons/hicolor/512x512/apps/<Icon名>.png`（SVG 放 `scalable/apps/`），必要时用 GdkPixbuf 把 `.ico` 转成 PNG，然后执行 `gtk4-update-icon-cache -f -t ~/.local/share/icons/hicolor`；
+- 复制过的文件路径记录在 `~/.local/share/macos-sequoia-desktop/repaired-app-icons.txt`，`restore.sh --purge` 会一并删除。
+
+修复后如果 Shell 仍缓存旧图标，执行：
+
+```bash
+bash scripts/07-apply-settings.sh
+~/.local/bin/macos-theme-mode dark && ~/.local/bin/macos-theme-mode light
+```
+
+检查某个图标是否已被解析：
+
+```bash
+/usr/bin/python3 - <<'PY'
+import gi
+gi.require_version('Gtk','4.0')
+from gi.repository import Gtk
+t = Gtk.IconTheme.new(); t.set_theme_name('WhiteSur-light')
+for name in ('deepseek-harness', 'panda-desktop', 'ai.opencode'):
+    p = t.lookup_icon(name, None, 64, 1, Gtk.TextDirection.NONE, 0)
+    print(name, '->', p.get_file().get_path() if p and p.get_file() else None)
+PY
+```
+
 ### Dock“显示应用程序”图标是灰底彩色圆点 / 不是 macOS Launchpad
 
 原因：WhiteSur Shell 主题的 `.show-apps .show-apps-icon` 用 `background-image: url("assets/view-app-grid.svg")` 绘制九宫格背景，同时 Ubuntu Dock 还会把图标主题里的 `view-app-grid-symbolic.svg`（9 个圆点）画在前景；两者叠加后看起来就是“灰底圆角方块 + 9 个带白点的彩色圆点”。

@@ -126,6 +126,21 @@ rm -rf "$WALLPAPER_DIR" "$APPLE_ICON_DIR"
 rm -f "$HOME/.local/bin/macos-theme-mode"
 rm -f "$GTK4_DIR/gtk-Light.css" "$GTK4_DIR/gtk-Dark.css"
 
+# 5.1 删除为修复第三方应用图标而复制的用户 hicolor 图标
+ICON_MANIFEST="$DATA_DIR/repaired-app-icons.txt"
+if [[ -f "$ICON_MANIFEST" ]]; then
+  while IFS= read -r f; do
+    [[ -n "$f" ]] || continue
+    case "$f" in
+      "$HOME/.local/share/icons/hicolor/"*) rm -f "$f" ;;
+    esac
+  done < "$ICON_MANIFEST"
+  if have gtk4-update-icon-cache && [[ -d "$HOME/.local/share/icons/hicolor" ]]; then
+    gtk4-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" >/dev/null 2>&1 || true
+  fi
+  log "已清理修复第三方应用图标时复制的用户图标。"
+fi
+
 # 6. 清理缓存与临时解包依赖（保留备份目录）
 rm -rf "$CACHE_DIR" "$DEPS_DIR" "$DATA_DIR"
 

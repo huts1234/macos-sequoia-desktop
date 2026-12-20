@@ -161,7 +161,8 @@ gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \
 - 壁纸：`picture-options 'zoom'`，`picture-uri` 浅色、`picture-uri-dark` 深色、屏保 `picture-uri` 深色。
 - Shell 主题：`GSETTINGS_SCHEMA_DIR=<user-theme>/schemas gsettings set org.gnome.shell.extensions.user-theme name 'WhiteSur-Light'`（若值已经是 `WhiteSur-Light`，可设成 `''` 再设回以强制重载）。
 - Dock（`org.gnome.shell.extensions.dash-to-dock`）：`dock-position 'BOTTOM'`、`extend-height false`、`dock-fixed true`、`autohide false`、`intellihide false`、`autohide-in-fullscreen true`、`always-center-icons true`、`dash-max-icon-size 48`、`icon-size-fixed true`、`apply-custom-theme false`、`custom-theme-shrink true`、`force-straight-corner false`、`transparency-mode 'FIXED'`、`background-opacity 0.35`、`show-trash true`、`show-mounts false`、`show-favorites true`、`running-indicator-style 'DOTS'`、`click-action 'focus-or-appspread'`、`hide-tooltip false`、`show-apps-at-top true`（九宫格“显示应用程序”在 Dock 最左侧）。
-- 重载 Shell 主题前会先调用 `install_dock_launchpad_icon`，因此单独重跑 `07` 也能把 Dock 图标恢复为 macOS Launchpad 风格；随后把 User Themes 名称设为 `WhiteSur-Light` 触发样式/资源刷新。
+- 重载 Shell 主题前会先调用 `repair_missing_app_icons`（来自 `scripts/repair-app-icons.py`）和 `install_dock_launchpad_icon`，因此单独重跑 `07` 也能修复缺失的第三方应用图标并把 Dock 图标恢复为 macOS Launchpad 风格；随后把 User Themes 名称设为 `WhiteSur-Light` 触发样式/资源刷新。
+- **第三方应用图标缺失修复**：部分应用把图标装在 `hicolor/1024x1024/apps`、`hicolor/1104x1104/apps` 等不在系统 `hicolor/index.theme` 中的目录，或用户 `~/.local/share/applications/*.desktop` 覆盖文件里的 `Icon=` 名不存在，切换图标主题后会显示 `image-missing`（禁止符号）。`repair-app-icons.py` 会扫描桌面文件，找出真实图标（必要时回退到同名/同 `StartupWMClass` 的系统 `.desktop` 的 Icon），复制到 `~/.local/share/icons/hicolor/512x512/apps/`（SVG 放 `scalable/apps/`）并刷新用户 hicolor 缓存；修复记录写入 `~/.local/share/macos-sequoia-desktop/repaired-app-icons.txt`，`restore.sh --purge` 会清理这些复制的图标。
 - Blur my Shell：
   - `.panel`：`blur true`、`pipeline-auto-mode true`、`override-background true`、`style-panel 4`、`rounded-corners 0`、`contrast-panel false`
   - `.dash-to-dock`：`blur true`、`pipeline-auto-mode true`、`style-dash-to-dock 2`（浅色磨砂）
@@ -180,7 +181,7 @@ gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \
 
 - 截图：`python3 scripts/screenshot.py <out.png>` 通过 `org.freedesktop.portal.Screenshot`（交互式=false、模态=true）截图；会自动删掉门户保存到 `~/图片/Screenshot*.png` / `~/Pictures/Screenshot*.png` 的副本，所以不会留下垃圾文件。
 - 应用设置后 3–5 秒再截图（Shell 主题和 Blur 刷新需要一点时间），避免截到切换中的旧主题。
-- 验证点：浅色磨砂顶栏、右上深色状态图标、左上单个 Apple 菜单、居中时钟、圆角窗口 + 左侧红黄绿按钮、底部浮动圆角 Dock、Dock 最左为 macOS Launchpad 风格图标（银灰圆角方块 + 3×3 彩色圆角小方块，无叠加圆点）、浅色 Sequoia 壁纸。
+- 验证点：浅色磨砂顶栏、右上深色状态图标、左上单个 Apple 菜单、居中时钟、圆角窗口 + 左侧红黄绿按钮、底部浮动圆角 Dock、Dock 最左为 macOS Launchpad 风格图标（银灰圆角方块 + 3×3 彩色圆角小方块，无叠加圆点）、浅色 Sequoia 壁纸、所有应用图标正常（无禁止/缺失图标）。
 - 可选：`nautilus "$HOME/文档"` 打开一个 libadwaita 窗口验证浅色 GTK4 主题，随后 `nautilus --quit` 关闭。注意不要关闭用户的其它窗口。
 - 结束后确认 `~/图片` 中本次生成的 `Screenshot*.png` 已清理；临时进程（`gdbus call ... InstallRemoteExtension`、nautilus、预览应用）不要残留。
 
@@ -198,6 +199,7 @@ gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \
 | 截图报 AccessDenied | 不要用 `org.gnome.Shell.Screenshot`，改用 `org.freedesktop.portal.Screenshot`（`scripts/screenshot.py`） |
 | 想把九宫格按钮放回右侧 | `gsettings set org.gnome.shell.extensions.dash-to-dock show-apps-at-top false` |
 | Dock“显示应用程序”图标还是灰底彩色圆点/旧图标 | 重跑 `bash scripts/07-apply-settings.sh`（会替换 `view-app-grid.svg` 并置空 `view-app-grid-symbolic.svg` 后重载 Shell 主题）；若仍被缓存，运行 `~/.local/bin/macos-theme-mode dark && ~/.local/bin/macos-theme-mode light` 或重新登录 |
+| 部分第三方应用图标变成禁止符号 / 缺失图标 | 图标装在非标准 hicolor 尺寸目录或用户 `.desktop` 的 `Icon=` 名不存在；重跑 `bash scripts/07-apply-settings.sh` 会自动复制真实图标到 `~/.local/share/icons/hicolor/512x512/apps/` 并刷新缓存，再切换一次深浅色刷新 Shell 图标缓存 |
 | 想恢复原样 | `bash scripts/restore.sh`；彻底清理加 `--purge` |
 
 ## 文件结构
@@ -223,7 +225,8 @@ gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \
 │   ├── 04-install-fonts.sh      # SF Pro 字体
 │   ├── 05-install-wallpaper.sh  # Sequoia 壁纸
 │   ├── 06-install-extensions.sh # 扩展安装（对话框自动确认 + zip 兜底）
-│   ├── 07-apply-settings.sh     # gsettings 应用
+│   ├── 07-apply-settings.sh     # gsettings 应用 + 修复缺失应用图标
+│   ├── repair-app-icons.py      # 修复第三方应用图标缺失
 │   ├── screenshot.py            # xdg-desktop-portal 截图
 │   ├── macos-theme-mode.sh      # 浅/深色切换
 │   └── restore.sh               # 回滚 / --purge 清理
@@ -235,4 +238,4 @@ gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \
 
 ## 版权说明
 
-本仓库只包含脚本、文档与两个 SVG 图标（修改自 GPL-3.0 的 WhiteSur-gtk-theme，因此按 GPL-3.0 授权，见 LICENSE）；其余脚本与文档为 MIT。WhiteSur 主题、SF Pro 字体、macOS Sequoia 壁纸均不在仓库中，由脚本从公开第三方仓库下载；版权归各自权利人所有，仅供个人学习/美化使用，请勿再分发字体或壁纸。
+本仓库只包含脚本、文档与 `assets/` 下的 SVG 资源（其中 Apple 图标修改自 GPL-3.0 的 WhiteSur-gtk-theme，因此按 GPL-3.0 授权，见 LICENSE；`dock-launchpad.svg` 与 `empty-symbolic.svg` 为本项目原创，按 MIT 授权）；其余脚本与文档为 MIT。WhiteSur 主题、SF Pro 字体、macOS Sequoia 壁纸均不在仓库中，由脚本从公开第三方仓库下载；版权归各自权利人所有，仅供个人学习/美化使用，请勿再分发字体或壁纸。

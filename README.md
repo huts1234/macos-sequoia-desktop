@@ -12,7 +12,7 @@
 | 项目 | 效果 |
 | --- | --- |
 | 主题 | WhiteSur-Light / WhiteSur-Dark（GTK3 + GTK4/libadwaita + GNOME Shell） |
-| 图标 | WhiteSur-light / WhiteSur-dark / WhiteSur（macOS 风格文件夹与应用图标） |
+| 图标 | WhiteSur-light / WhiteSur-dark / WhiteSur（macOS 风格文件夹与应用图标）；自动修复缺失的第三方应用图标 |
 | 光标 | WhiteSur-cursors |
 | 字体 | SF Pro / SF Pro Display / SF Pro Text / SF Pro Rounded（界面文字 + 窗口标题栏） |
 | 壁纸 | macOS 15 Sequoia 浅色 / 深色 6K 光束壁纸（随模式切换） |
@@ -45,7 +45,8 @@ macos-sequoia-desktop/
 │   ├── 04-install-fonts.sh         # 下载并安装 SF Pro 字体
 │   ├── 05-install-wallpaper.sh     # 下载 Sequoia 浅/深色壁纸
 │   ├── 06-install-extensions.sh    # 安装并启用 5 个 GNOME 扩展（含对话框自动确认）
-│   ├── 07-apply-settings.sh        # 应用全部 gsettings 外观设置
+│   ├── 07-apply-settings.sh        # 应用全部 gsettings 外观设置 + 修复缺失应用图标
+│   ├── repair-app-icons.py         # 修复第三方应用图标缺失（非标准 hicolor 尺寸 / 失效 Icon 名）
 │   ├── macos-theme-mode.sh         # 浅色/深色一键切换（安装为 ~/.local/bin/macos-theme-mode）
 │   ├── restore.sh                  # 回滚设置 / --purge 彻底清理
 │   └── screenshot.py               # 通过 xdg-desktop-portal 截图并自动清理临时文件
@@ -172,6 +173,9 @@ python3 scripts/screenshot.py /tmp/macos-preview.png
 gsettings set org.gnome.shell.extensions.dash-to-dock show-apps-at-top false
 
 # 如果 Dock 图标仍显示旧的“灰底彩色圆点”样式，重跑 07 即可重新应用 Launchpad 图标并刷新主题
+bash scripts/07-apply-settings.sh
+
+# 如果部分第三方应用图标显示为“禁止/缺失”图标，重跑 07 会自动修复（复制真实图标到用户 hicolor 并刷新缓存）
 bash scripts/07-apply-settings.sh
 ```
 

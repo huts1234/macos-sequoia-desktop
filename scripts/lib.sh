@@ -207,3 +207,36 @@ install_dock_launchpad_icon() {
     warn "未找到 WhiteSur 主题/图标目录，跳过 Dock Launchpad 图标替换。"
   fi
 }
+
+# ---------- 修复部分第三方应用图标缺失 ----------
+# 某些应用把图标装在 hicolor 的非标准尺寸目录（如 1024x1024/apps、
+# 1104x1104/apps），这些目录不在系统 hicolor/index.theme 中；或用户目录的
+# .desktop 覆盖文件写了不存在的 Icon 名。结果在切换图标主题后这些应用会
+# 显示 image-missing（禁止符号）。此函数调用 repair-app-icons.py，把真实
+# 图标复制到 ~/.local/share/icons/hicolor 的标准目录并刷新缓存。
+repair_missing_app_icons() {
+  local script="$SKILL_ROOT/scripts/repair-app-icons.py"
+  [[ -f "$script" ]] || { warn "缺少脚本：$script"; return 0; }
+  local py=""
+  local cand
+  for cand in /usr/bin/python3 python3; do
+    if have "$cand" && "$cand" -c 'import gi; gi.require_version("Gtk", "4.0"); from gi.repository import Gtk' >/dev/null 2>&1; then
+      py="$cand"
+      break
+    fi
+  done
+  if [[ -z "$py" ]]; then
+    warn "未找到带 GTK4 PyGObject 的 Python，跳过第三方应用图标修复。"
+    return 0
+  fi
+  local out
+  if out="$("$py" "$script" 2>&1)"; then
+    if [[ -n "$out" ]]; then
+      while IFS= read -r line; do
+        [[ -n "$line" ]] && log "图标修复：${line#repair-app-icons: }"
+      done <<< "$out"
+    fi
+  else
+    warn "修复第三方应用图标失败：$out"
+  fi
+}

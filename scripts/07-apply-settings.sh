@@ -53,6 +53,9 @@ if [[ -f "$GTK4_DIR/gtk-Dark.css" ]]; then
   ln -sfn "$GTK4_DIR/gtk-Dark.css" "$GTK4_DIR/gtk-dark.css"
 fi
 
+# 修复第三方应用图标缺失（非标准 hicolor 尺寸目录 / 用户 .desktop 覆盖 Icon 名）
+repair_missing_app_icons
+
 # ---------- 4. GNOME Shell 主题 ----------
 # 重载 Shell 主题前先更新 Dock 的 Launchpad 图标（幂等，可单独重跑本脚本修复）
 install_dock_launchpad_icon
